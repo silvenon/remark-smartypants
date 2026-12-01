@@ -11,6 +11,7 @@ const VISITED_NODES = new Set([
   "paragraph",
   "heading",
   "tableCell",
+  "defListTerm",
 ]);
 
 const IGNORED_HTML_ELEMENTS = new Set(["style", "script"]);
@@ -97,10 +98,17 @@ function isLiteral(node: Node): node is Literal {
 
 // Nodes whose text starts fresh: a quote right at their start is always an
 // opening quote, so they get a synthetic space in the concatenation. These are
-// mdast's block-level phrasing-content parents; inline phrasing parents
-// (emphasis, strong, link, ...) must NOT be included, because quote pairing
-// within a sentence relies on seamless concatenation across them.
-const BLOCK_NODES = new Set(["paragraph", "heading", "tableCell"]);
+// mdast's block-level phrasing-content parents, plus `defListTerm` from
+// mdast-util-definition-list (remark-definition-list), whose terms hold
+// phrasing content directly; inline phrasing parents (emphasis, strong, link,
+// ...) must NOT be included, because quote pairing within a sentence relies on
+// seamless concatenation across them.
+const BLOCK_NODES = new Set([
+  "paragraph",
+  "heading",
+  "tableCell",
+  "defListTerm",
+]);
 
 function isBlock(node: Node): boolean {
   return BLOCK_NODES.has(node.type);

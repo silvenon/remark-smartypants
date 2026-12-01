@@ -1,5 +1,6 @@
 import { it, expect, describe } from "vitest";
 import { remark } from "remark";
+import { remarkDefinitionList } from "remark-definition-list";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
 import remarkSmartypants from "./plugin.ts";
@@ -124,6 +125,27 @@ describe("handles quotes at the edges of table cells", () => {
     );
     expect(file.toString()).toMatchInlineSnapshot(`
       "paragraph.\n\n| a   | b   |\n| --- | --- |\n| “x” | “y” |
+      "`);
+  });
+});
+
+describe("handles quotes at the start of a definition list term", () => {
+  const defListCompiler = remark()
+    .use(remarkDefinitionList)
+    .use(remarkSmartypants);
+  const process = defListCompiler.process.bind(defListCompiler);
+
+  it("after a paragraph", async () => {
+    const file = await process('paragraph.\n\n"Term"\n: Description');
+    expect(file.toString()).toMatchInlineSnapshot(`
+      "paragraph.\n\n“Term”\n:   Description
+      "`);
+  });
+
+  it("after another definition", async () => {
+    const file = await process('"First"\n: One.\n\n"Second"\n: Two.');
+    expect(file.toString()).toMatchInlineSnapshot(`
+      "“First”\n:   One.\n\n“Second”\n:   Two.
       "`);
   });
 });
