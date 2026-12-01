@@ -1,7 +1,7 @@
 {
   "name": "remark-smartypants",
   "description": "remark plugin to implement SmartyPants",
-  "version": "3.0.3",
+  "version": "3.1.0",
   "license": "MIT",
   "files": [
     "./dist",
